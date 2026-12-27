@@ -1,7 +1,9 @@
 // RestoPro — يعمل بدون إنترنت: يحفظ التطبيق، ولا يحفظ طلبات المزامنة
-const C='restopro-v2.0';const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./zxing.min.js','./qrcode.js'];
+const C='restopro-v3.0';const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./zxing.min.js','./qrcode.js'];
+const PICS=['./photos/burger-chicken.jpg','./photos/burger.jpg','./photos/chicken.jpg','./photos/coffee.jpg','./photos/fries.jpg','./photos/grill.jpg','./photos/icecream.jpg','./photos/juice.jpg','./photos/panini.jpg','./photos/pizza-margherita.jpg','./photos/pizza-mix.jpg','./photos/pizza-veg.jpg','./photos/plate.jpg','./photos/platter.jpg','./photos/salad.jpg','./photos/sandwich-round.jpg','./photos/sandwich.jpg','./photos/soda.jpg','./photos/steak.jpg','./photos/tacos-gratin.jpg','./photos/tacos-menu.jpg','./photos/tacos.jpg','./photos/tiramisu.jpg','./photos/water.jpg','./photos/wrap.jpg','./menubg/board.jpg','./menubg/kraft.jpg','./menubg/marble.jpg','./menubg/paper.jpg','./menubg/wood.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=='restopro-models').map(k=>caches.delete(k)))));self.clients.claim()});
+/* صور المنيو تُحفظ بعد التثبيت حتى لا يتأخر فتح الصفحة */
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=='restopro-models').map(k=>caches.delete(k)))));caches.open(C).then(c=>PICS.forEach(p=>c.match(p).then(r=>r||c.add(p).catch(()=>{}))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.hostname.endsWith('supabase.co'))return;
  if(u.origin===location.origin&&(u.pathname.includes('/bg/')||u.pathname.endsWith('bgremove.js'))){e.respondWith(caches.open('restopro-models').then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok)c.put(e.request,res.clone());return res}))));return}
  if(u.origin===location.origin){e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))));return}
